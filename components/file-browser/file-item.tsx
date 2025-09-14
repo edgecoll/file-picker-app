@@ -1,9 +1,9 @@
-"use client"
+"use client";
 
-import type { DriveFile } from "@/lib/google-drive"
-import { Button } from "@/components/ui/button"
-import { Card } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
+import type { DriveFile } from "@/lib/drive";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import {
   FileIcon,
   FolderIcon,
@@ -13,82 +13,99 @@ import {
   MusicIcon,
   ArchiveIcon,
   MoreHorizontalIcon,
-} from "lucide-react"
-import { formatDistanceToNow } from "date-fns"
+} from "lucide-react";
+import { formatDistanceToNow } from "date-fns";
 
 interface FileItemProps {
-  file: DriveFile
-  viewMode: "grid" | "list"
-  onSelect: (file: DriveFile) => void
-  onDoubleClick: (file: DriveFile) => void
-  isSelected: boolean
+  file: DriveFile;
+  viewMode: "grid" | "list";
+  onSelect: (file: DriveFile) => void;
+  onDoubleClick: (file: DriveFile) => void;
+  isSelected: boolean;
 }
 
-function getFileIcon(mimeType: string) {
-  if (mimeType === "application/vnd.google-apps.folder") {
-    return <FolderIcon className="h-5 w-5 text-blue-500" />
+function getFileIcon(mimeType: string, size: string = "sm"): React.ReactNode {
+  const iconSize = size === "xl" ? "h-8 w-8" : "h-5 w-5";
+  if (mimeType === "directory") {
+    return <FolderIcon className={`${iconSize} text-blue-500`} />;
   }
 
   if (mimeType.startsWith("image/")) {
-    return <ImageIcon className="h-5 w-5 text-green-500" />
+    return <ImageIcon className={`${iconSize} text-green-500`} />;
   }
 
   if (mimeType.startsWith("video/")) {
-    return <VideoIcon className="h-5 w-5 text-purple-500" />
+    return <VideoIcon className={`${iconSize} text-purple-500`} />;
   }
 
   if (mimeType.startsWith("audio/")) {
-    return <MusicIcon className="h-5 w-5 text-orange-500" />
+    return <MusicIcon className={`${iconSize} text-orange-500`} />;
   }
 
-  if (mimeType.includes("pdf") || mimeType.includes("document") || mimeType.includes("text")) {
-    return <FileTextIcon className="h-5 w-5 text-red-500" />
+  if (mimeType.includes("file")) {
+    return <FileTextIcon className={`${iconSize} text-red-500`} />;
   }
 
   if (mimeType.includes("zip") || mimeType.includes("archive")) {
-    return <ArchiveIcon className="h-5 w-5 text-yellow-500" />
+    return <ArchiveIcon className={`${iconSize} text-yellow-500`} />;
   }
 
-  return <FileIcon className="h-5 w-5 text-muted-foreground" />
+  return <FileIcon className={`${iconSize} text-muted-foreground`} />;
 }
 
-function formatFileSize(bytes?: string): string {
-  if (!bytes) return ""
+function truncate(str: string, n: number): string {
+  return str.length > n ? str.slice(0, n - 1) + "..." : str;
+}
 
-  const size = Number.parseInt(bytes)
-  const units = ["B", "KB", "MB", "GB"]
-  let unitIndex = 0
-  let fileSize = size
+function formatFileSize(bytes?: number): string {
+  if (!bytes) return "";
+
+  const units = ["B", "KB", "MB", "GB"];
+  let unitIndex = 0;
+  let fileSize = bytes;
 
   while (fileSize >= 1024 && unitIndex < units.length - 1) {
-    fileSize /= 1024
-    unitIndex++
+    fileSize /= 1024;
+    unitIndex++;
   }
 
-  return `${fileSize.toFixed(1)} ${units[unitIndex]}`
+  return `${fileSize.toFixed(1)} ${units[unitIndex]}`;
 }
 
-export function FileItem({ file, viewMode, onSelect, onDoubleClick, isSelected }: FileItemProps) {
-  const isFolder = file.mimeType === "application/vnd.google-apps.folder"
-  const modifiedDate = new Date(file.modifiedTime)
-  const timeAgo = formatDistanceToNow(modifiedDate, { addSuffix: true })
+export function FileItem({
+  file,
+  viewMode,
+  onSelect,
+  onDoubleClick,
+  isSelected,
+}: FileItemProps) {
+  const isFolder = file.inode_type === "directory";
+  const modifiedDate = new Date(file.modified_at);
+  const timeAgo = formatDistanceToNow(modifiedDate, { addSuffix: true });
 
   if (viewMode === "grid") {
     return (
       <Card
-        className={`p-4 cursor-pointer transition-all hover:shadow-md ${
+        className={`p-3 cursor-pointer transition-all hover:shadow-md ${
           isSelected ? "ring-2 ring-primary bg-accent/10" : ""
         }`}
         onClick={() => onSelect(file)}
         onDoubleClick={() => onDoubleClick(file)}
       >
-        <div className="flex flex-col items-center space-y-3">
+        <div
+          className={`${
+            file.inode_type === "directory" ? "mt-4" : "mt-0"
+          } flex flex-col items-center space-y-2`}
+        >
           <div className="flex items-center justify-center w-12 h-12 rounded-lg bg-muted">
-            {getFileIcon(file.mimeType)}
+            {getFileIcon(file.inode_type, "xl")}
           </div>
           <div className="text-center space-y-1">
-            <p className="text-sm font-medium text-balance line-clamp-2" title={file.name}>
-              {file.name}
+            <p
+              className="text-sm font-medium text-balance line-clamp-2"
+              title={file.inode_path.path}
+            >
+              {truncate(file.inode_path.path, 30)}
             </p>
             <div className="flex flex-col items-center space-y-1 text-xs text-muted-foreground">
               <span>{timeAgo}</span>
@@ -101,7 +118,7 @@ export function FileItem({ file, viewMode, onSelect, onDoubleClick, isSelected }
           </div>
         </div>
       </Card>
-    )
+    );
   }
 
   return (
@@ -112,10 +129,13 @@ export function FileItem({ file, viewMode, onSelect, onDoubleClick, isSelected }
       onClick={() => onSelect(file)}
       onDoubleClick={() => onDoubleClick(file)}
     >
-      <div className="flex-shrink-0">{getFileIcon(file.mimeType)}</div>
+      <div className="flex-shrink-0">{getFileIcon(file.inode_type)}</div>
       <div className="flex-1 min-w-0">
-        <p className="text-sm font-medium text-foreground truncate" title={file.name}>
-          {file.name}
+        <p
+          className="text-sm font-medium text-foreground truncate"
+          title={file.inode_path.path}
+        >
+          {file.inode_path.path}
         </p>
         <p className="text-xs text-muted-foreground">Modified {timeAgo}</p>
       </div>
@@ -126,5 +146,5 @@ export function FileItem({ file, viewMode, onSelect, onDoubleClick, isSelected }
         </Button>
       </div>
     </div>
-  )
+  );
 }

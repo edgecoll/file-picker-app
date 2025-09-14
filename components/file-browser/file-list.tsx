@@ -1,16 +1,16 @@
-"use client"
+"use client";
 
-import type { DriveFile } from "@/lib/google-drive"
-import { FileItem } from "./file-item"
-import { Skeleton } from "@/components/ui/skeleton"
+import type { DriveFile } from "@/lib/drive";
+import { FileItem } from "./file-item";
+import { Skeleton } from "@/components/ui/skeleton";
 
 interface FileListProps {
-  files: DriveFile[]
-  viewMode: "grid" | "list"
-  selectedFiles: string[]
-  onFileSelect: (file: DriveFile) => void
-  onFileDoubleClick: (file: DriveFile) => void
-  isLoading?: boolean
+  files: DriveFile[];
+  viewMode: "grid" | "list";
+  selectedFiles: string[];
+  onFileSelect: (file: DriveFile) => void;
+  onFileDoubleClick: (file: DriveFile) => void;
+  isLoading?: boolean;
 }
 
 export function FileList({
@@ -21,27 +21,62 @@ export function FileList({
   onFileDoubleClick,
   isLoading = false,
 }: FileListProps) {
+  console.log(files);
   if (isLoading) {
     return (
-      <div className={viewMode === "grid" ? "grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4" : "space-y-2"}>
+      <div
+        className={
+          viewMode === "grid"
+            ? "grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4"
+            : "space-y-2"
+        }
+      >
         {Array.from({ length: 8 }).map((_, i) => (
-          <div key={i} className={viewMode === "grid" ? "space-y-3" : "flex items-center space-x-3 p-3"}>
-            <Skeleton className={viewMode === "grid" ? "h-12 w-12 rounded-lg mx-auto" : "h-5 w-5 rounded"} />
-            <div className={viewMode === "grid" ? "space-y-2" : "flex-1 space-y-1"}>
-              <Skeleton className={viewMode === "grid" ? "h-4 w-24 mx-auto" : "h-4 w-32"} />
-              <Skeleton className={viewMode === "grid" ? "h-3 w-16 mx-auto" : "h-3 w-20"} />
+          <div
+            key={i}
+            className={
+              viewMode === "grid"
+                ? "space-y-3"
+                : "flex items-center space-x-3 p-3"
+            }
+          >
+            <Skeleton
+              className={
+                viewMode === "grid"
+                  ? "h-12 w-12 rounded-lg mx-auto"
+                  : "h-5 w-5 rounded"
+              }
+            />
+            <div
+              className={viewMode === "grid" ? "space-y-2" : "flex-1 space-y-1"}
+            >
+              <Skeleton
+                className={
+                  viewMode === "grid" ? "h-4 w-24 mx-auto" : "h-4 w-32"
+                }
+              />
+              <Skeleton
+                className={
+                  viewMode === "grid" ? "h-3 w-16 mx-auto" : "h-3 w-20"
+                }
+              />
             </div>
           </div>
         ))}
       </div>
-    )
+    );
   }
 
   if (files.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-12 text-center">
         <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mb-4">
-          <svg className="w-8 h-8 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg
+            className="w-8 h-8 text-muted-foreground"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
             <path
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -50,24 +85,34 @@ export function FileList({
             />
           </svg>
         </div>
-        <h3 className="text-lg font-medium text-foreground mb-2">No files found</h3>
-        <p className="text-muted-foreground">This folder is empty or no files match your search.</p>
+        <h3 className="text-lg font-medium text-foreground mb-2">
+          No files found
+        </h3>
+        <p className="text-muted-foreground">
+          This folder is empty or no files match your search.
+        </p>
       </div>
-    )
+    );
   }
 
   return (
-    <div className={viewMode === "grid" ? "grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4" : "space-y-1"}>
+    <div
+      className={
+        viewMode === "grid"
+          ? "grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4"
+          : "space-y-1"
+      }
+    >
       {files.map((file) => (
         <FileItem
-          key={file.id}
+          key={file.resource_id}
           file={file}
           viewMode={viewMode}
           onSelect={onFileSelect}
           onDoubleClick={onFileDoubleClick}
-          isSelected={selectedFiles.includes(file.id)}
+          isSelected={selectedFiles.includes(file.resource_id)}
         />
       ))}
     </div>
-  )
+  );
 }

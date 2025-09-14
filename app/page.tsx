@@ -1,17 +1,18 @@
-"use client"
+import { FilePicker } from "@/components/file-browser/file-picker";
+import Login from "@/components/login";
+import { createClient } from "@/lib/supabase-client";
 
-import { FilePicker } from "@/components/file-browser/file-picker"
-import type { DriveFile } from "@/lib/google-drive"
-
-export default function HomePage() {
-  const handleFileSelect = (files: DriveFile[]) => {
-    console.log("Selected files:", files)
-    // Handle the selected files here
-  }
-
-  return (
+export default async function HomePage() {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  console.log("USER", user);
+  return user ? (
     <main className="h-screen">
-      <FilePicker onFileSelect={handleFileSelect} multiSelect={true} maxFiles={5} />
+      <FilePicker multiSelect={true} />
     </main>
-  )
+  ) : (
+    <Login />
+  );
 }
