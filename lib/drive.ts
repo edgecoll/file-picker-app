@@ -1,27 +1,4 @@
-export interface DriveFile {
-  knowledge_base_id: string;
-  created_at: string;
-  modified_at: string;
-  indexed_at: string | null;
-  inode_type: string;
-  resource_id: string;
-  inode_path: { path: string };
-  dataloader_metadata: {
-    last_modified_at?: string;
-    last_modified_by?: string;
-    created_at?: string;
-    created_by?: string;
-    web_url?: string;
-    path?: string;
-  };
-  user_metadata: {};
-  inode_id: string | null;
-  content_hash?: string;
-  content_mime?: string;
-  size?: number;
-  status?: string;
-}
-
+import { Knowledgebase, DriveFile } from "@/lib/types";
 export class DriveAPI {
   private async makeRequest(url: string) {
     const response = await fetch(url, {
@@ -55,8 +32,62 @@ export class DriveAPI {
   }
 
   async getFileInfo(fileId: string): Promise<DriveFile> {
-    console.log("CALLING GET FILE INFO WITH ID:", fileId);
     const url = `/api/drive/file/${fileId}`;
     return this.makeRequest(url);
+  }
+
+  async listKnowledgeBases(): Promise<{ success: boolean; message: string }> {
+    const url = "/api/knowledge-bases";
+    return this.makeRequest(url);
+  }
+  async getKnowledgeBaseFiles(
+    knowledgebaseId: string,
+    currentPath: string
+  ): Promise<{ success: boolean; files: DriveFile[] }> {
+    const url = `/api/knowledge-bases/${knowledgebaseId}?resource_path=${encodeURIComponent(
+      currentPath
+    )}`;
+    return this.makeRequest(url);
+  }
+
+  async deleteKnowledgeBaseFile(
+    knowledgebaseId: string,
+    resourcePath: string
+  ): Promise<{ success: boolean; files: DriveFile[] }> {
+    const url = `/api/knowledge-bases/${knowledgebaseId}/delete?resource_path=${encodeURIComponent(
+      resourcePath
+    )}`;
+    const response = await fetch(url, {
+      method: "DELETE",
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+
+    if (!response.ok) {
+      throw new Error(`Error deleting file: ${response.statusText}`);
+    }
+
+    return response.json();
+  }
+
+  async createKnowledgeBase(
+    selectedFiles: DriveFile[]
+  ): Promise<{ success: boolean; data: Knowledgebase }> {
+    const response = await fetch("/api/knowledge-bases/create", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        files: selectedFiles.map((file) => file.resource_id),
+      }),
+    });
+
+    if (!response.ok) {
+      throw new Error(`Error creating knowledge base: ${response.statusText}`);
+    }
+
+    return response.json();
   }
 }

@@ -5,9 +5,7 @@ export async function GET(
   request: Request,
   { params }: { params: { fileId: string } }
 ) {
-  console.log("PARAMS:", params);
   const supabase = await createClient();
-  console.log("File ID:", params.fileId);
   const {
     data: { session },
     error,
@@ -35,16 +33,21 @@ export async function GET(
     const connectionId = connections[0].connection_id;
 
     const data = await fetch(
-      `${process.env.NEXT_PUBLIC_BACKEND_URL}/connections/${connectionId}/resources/?resource_ids=${params.fileId}`,
+      `${
+        process.env.NEXT_PUBLIC_BACKEND_URL
+      }/connections/${connectionId}/resources?resource_ids=${encodeURIComponent(
+        params.fileId
+      )}`,
       {
         headers: {
           Authorization: `Bearer ${session?.access_token}`,
           apikey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "",
+          contentType: "application/json",
         },
       }
     ).then((res) => res.json());
 
     console.log(data);
-    // return NextResponse.json({ success: true, files: rootResources });
+    return NextResponse.json({ success: true, data });
   }
 }

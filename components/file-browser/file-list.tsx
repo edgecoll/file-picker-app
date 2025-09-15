@@ -1,16 +1,18 @@
 "use client";
 
-import type { DriveFile } from "@/lib/drive";
+import { DriveFile } from "@/lib/types";
 import { FileItem } from "./file-item";
 import { Skeleton } from "@/components/ui/skeleton";
 
 interface FileListProps {
   files: DriveFile[];
   viewMode: "grid" | "list";
-  selectedFiles: string[];
+  selectedFiles: DriveFile[];
   onFileSelect: (file: DriveFile) => void;
   onFileDoubleClick: (file: DriveFile) => void;
   isLoading?: boolean;
+  isKnowledgeBase?: boolean;
+  onFileDelete: (file: DriveFile) => void;
 }
 
 export function FileList({
@@ -20,8 +22,9 @@ export function FileList({
   onFileSelect,
   onFileDoubleClick,
   isLoading = false,
+  isKnowledgeBase = false,
+  onFileDelete,
 }: FileListProps) {
-  console.log(files);
   if (isLoading) {
     return (
       <div
@@ -110,7 +113,11 @@ export function FileList({
           viewMode={viewMode}
           onSelect={onFileSelect}
           onDoubleClick={onFileDoubleClick}
-          isSelected={selectedFiles.includes(file.resource_id)}
+          isSelected={selectedFiles.some(
+            (f) => f.resource_id === file.resource_id
+          )}
+          isKnowledgeBase={isKnowledgeBase}
+          onDelete={onFileDelete}
         />
       ))}
     </div>

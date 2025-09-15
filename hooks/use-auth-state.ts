@@ -1,37 +1,10 @@
-"use client";
-
-import { useState, useEffect } from "react";
-
-interface AuthState {
-  isAuthenticated: boolean;
-  user: {
-    name: string;
-    email: string;
-    picture: string;
-  } | null;
+export interface User {
+  name: string;
+  email: string;
+  picture: string;
 }
 
 export function useAuthState() {
-  const [authState, setAuthState] = useState<AuthState>({
-    isAuthenticated: false,
-    user: null,
-  });
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    // Check for stored auth state
-    const storedUser = sessionStorage.getItem("filepicker_user");
-
-    if (storedUser) {
-      setAuthState({
-        isAuthenticated: true,
-        user: JSON.parse(storedUser),
-      });
-    }
-
-    setIsLoading(false);
-  }, []);
-
   const login = async ({
     email,
     password,
@@ -47,33 +20,27 @@ export function useAuthState() {
       body: JSON.stringify({ email, password }),
     });
 
-    const { user, success, error } = await loginResponse.json();
+    const { success, error } = await loginResponse.json();
 
-    if (success) {
-      sessionStorage.setItem(
-        "filepicker_user",
-        JSON.stringify(user.user_metadata)
-      );
-      setAuthState({
-        isAuthenticated: true,
-        user: user.user_metadata,
-      });
-      return { success: true, error: null };
-    }
-    return { success: false, error };
+    return success ? { success: true, error: null } : { success: false, error };
   };
 
-  const logout = () => {
-    sessionStorage.removeItem("filepicker_user");
-    setAuthState({
-      isAuthenticated: false,
-      user: null,
+  const logout = async () => {
+    const logoutResponse = await fetch("/api/auth/logout", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
     });
+
+    const { success } = await logoutResponse.json();
+
+    if (success) window.location.reload();
   };
 
   return {
-    authState,
-    isLoading,
+    // authState,
+    // isLoading,
     login,
     logout,
   };

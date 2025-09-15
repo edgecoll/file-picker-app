@@ -1,6 +1,6 @@
 "use client";
 
-import type { DriveFile } from "@/lib/drive";
+import { DriveFile } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -12,7 +12,7 @@ import {
   VideoIcon,
   MusicIcon,
   ArchiveIcon,
-  MoreHorizontalIcon,
+  Trash2Icon as DeleteIcon,
 } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 
@@ -22,6 +22,8 @@ interface FileItemProps {
   onSelect: (file: DriveFile) => void;
   onDoubleClick: (file: DriveFile) => void;
   isSelected: boolean;
+  isKnowledgeBase?: boolean;
+  onDelete: (file: DriveFile) => void;
 }
 
 function getFileIcon(mimeType: string, size: string = "sm"): React.ReactNode {
@@ -53,10 +55,6 @@ function getFileIcon(mimeType: string, size: string = "sm"): React.ReactNode {
   return <FileIcon className={`${iconSize} text-muted-foreground`} />;
 }
 
-function truncate(str: string, n: number): string {
-  return str.length > n ? str.slice(0, n - 1) + "..." : str;
-}
-
 function formatFileSize(bytes?: number): string {
   if (!bytes) return "";
 
@@ -78,11 +76,14 @@ export function FileItem({
   onSelect,
   onDoubleClick,
   isSelected,
+  isKnowledgeBase = false,
+  onDelete,
 }: FileItemProps) {
   const isFolder = file.inode_type === "directory";
   const modifiedDate = new Date(file.modified_at);
   const timeAgo = formatDistanceToNow(modifiedDate, { addSuffix: true });
-
+  const fileName =
+    file.inode_path.path.split("/").pop() || file.inode_path.path;
   if (viewMode === "grid") {
     return (
       <Card
@@ -100,12 +101,9 @@ export function FileItem({
           <div className="flex items-center justify-center w-12 h-12 rounded-lg bg-muted">
             {getFileIcon(file.inode_type, "xl")}
           </div>
-          <div className="text-center space-y-1">
-            <p
-              className="text-sm font-medium text-balance line-clamp-2"
-              title={file.inode_path.path}
-            >
-              {truncate(file.inode_path.path, 30)}
+          <div className="text-center space-y-1 w-full">
+            <p className="text-sm font-medium truncate" title={fileName}>
+              {fileName}
             </p>
             <div className="flex flex-col items-center space-y-1 text-xs text-muted-foreground">
               <span>{timeAgo}</span>
@@ -133,17 +131,24 @@ export function FileItem({
       <div className="flex-1 min-w-0">
         <p
           className="text-sm font-medium text-foreground truncate"
-          title={file.inode_path.path}
+          title={fileName}
         >
-          {file.inode_path.path}
+          {fileName}
         </p>
         <p className="text-xs text-muted-foreground">Modified {timeAgo}</p>
       </div>
       <div className="flex items-center space-x-2 text-xs text-muted-foreground">
         {!isFolder && file.size && <span>{formatFileSize(file.size)}</span>}
-        <Button variant="ghost" size="sm" className="h-6 w-6 p-0">
-          <MoreHorizontalIcon className="h-3 w-3" />
-        </Button>
+        {!isFolder && (
+          <Button
+            onClick={() => onDelete(file)}
+            variant="ghost"
+            size="sm"
+            className="h-6 w-6 p-0"
+          >
+            {isKnowledgeBase && <DeleteIcon className="h-3 w-3" />}
+          </Button>
+        )}
       </div>
     </div>
   );

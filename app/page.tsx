@@ -1,6 +1,7 @@
 import { FilePicker } from "@/components/file-browser/file-picker";
 import Login from "@/components/login";
 import { createClient } from "@/lib/supabase-client";
+import type { User } from "@/hooks/use-auth-state";
 
 export default async function HomePage() {
   const supabase = await createClient();
@@ -10,7 +11,7 @@ export default async function HomePage() {
   console.log("USER", user);
   return user ? (
     <main className="h-screen">
-      <FilePicker multiSelect={true} />
+      <FilePicker user={user.user_metadata as User} />
     </main>
   ) : (
     <Login />

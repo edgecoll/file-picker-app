@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo, useCallback } from "react";
-import type { DriveFile } from "@/lib/drive";
+import { DriveFile } from "@/lib/types";
 
 export interface SearchFilters {
   query: string;

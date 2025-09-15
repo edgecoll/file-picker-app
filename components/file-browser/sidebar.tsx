@@ -1,12 +1,10 @@
 "use client";
 
-import type { DriveFile } from "@/lib/drive";
+import { DriveFile } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
 import { FolderIcon, ChevronDownIcon, HardDriveIcon } from "lucide-react";
-import { useState } from "react";
-
 interface SidebarProps {
   folders: DriveFile[];
   currentFolderId: string;
@@ -20,20 +18,6 @@ export function Sidebar({
   onFolderSelect,
   isLoading = false,
 }: SidebarProps) {
-  const [expandedFolders, setExpandedFolders] = useState<Set<string>>(
-    new Set(["root"])
-  );
-
-  const toggleFolder = (folderId: string) => {
-    const newExpanded = new Set(expandedFolders);
-    if (newExpanded.has(folderId)) {
-      newExpanded.delete(folderId);
-    } else {
-      newExpanded.add(folderId);
-    }
-    setExpandedFolders(newExpanded);
-  };
-
   if (isLoading) {
     return (
       <div className="w-64 border-r bg-sidebar p-4 space-y-2">
@@ -52,7 +36,7 @@ export function Sidebar({
   }
 
   return (
-    <div className="w-64 border-r bg-sidebar">
+    <div className="w-64 border-r bg-sidebar hidden sm:block">
       <div className="p-4 border-b">
         <div className="flex items-center space-x-2">
           <HardDriveIcon className="h-5 w-5 text-primary" />

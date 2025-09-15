@@ -1,53 +1,51 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import { UserIcon, Mail, Lock, Eye, EyeOff } from "lucide-react"
-import { Card } from "./ui/card"
-import { Button } from "./ui/button"
-import { Input } from "./ui/input"
-import { Label } from "./ui/label"
-import { useAuthState } from "@/hooks/use-auth-state"
-import { useRouter } from "next/navigation"
-import { useToast } from "@/hooks/use-toast"
+import { useState } from "react";
+import { UserIcon, Mail, Lock, Eye, EyeOff } from "lucide-react";
+import { Card } from "./ui/card";
+import { Button } from "./ui/button";
+import { Input } from "./ui/input";
+import { Label } from "./ui/label";
+import { useAuthState } from "@/hooks/use-auth-state";
+import { useToast } from "@/hooks/use-toast";
 
 const Login = () => {
-  const [email, setEmail] = useState("")
-  const [password, setPassword] = useState("")
-  const [showPassword, setShowPassword] = useState(false)
-  const [isLoading, setIsLoading] = useState(false)
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
-  const { login } = useAuthState()
-  const router = useRouter()
-  const { toast } = useToast()
+  const { login } = useAuthState();
+  const { toast } = useToast();
 
-  const isFormValid = email.trim() !== "" && password.trim() !== ""
+  const isFormValid = email.trim() !== "" && password.trim() !== "";
 
   const handleLogin = async () => {
-    if (!isFormValid) return
+    if (!isFormValid) return;
 
-    setIsLoading(true)
+    setIsLoading(true);
     const { success, error } = await login({
       email: email.trim(),
       password: password,
-    })
+    });
 
-    setIsLoading(false)
+    setIsLoading(false);
 
     if (success) {
       toast({
         title: "Login successful",
         description: "Welcome back! Redirecting to your files...",
-      })
-      window.location.reload()
-      return
+      });
+      window.location.reload();
+      return;
     }
 
     toast({
       title: "Error logging in",
       description: error ? error : "You have entered invalid credentials",
       variant: "destructive",
-    })
-  }
+    });
+  };
 
   return (
     <Card className="p-8 w-full max-w-md mx-auto shadow-lg border-0 bg-card/50 backdrop-blur-sm">
@@ -57,8 +55,12 @@ const Login = () => {
         </div>
 
         <div className="text-center space-y-2">
-          <h3 className="text-2xl font-semibold text-foreground">Welcome back</h3>
-          <p className="text-muted-foreground">Sign in to access your Google Drive files</p>
+          <h3 className="text-2xl font-semibold text-foreground">
+            Welcome back
+          </h3>
+          <p className="text-muted-foreground">
+            Sign in to access your Google Drive files
+          </p>
         </div>
 
         <div className="w-full space-y-4">
@@ -101,7 +103,11 @@ const Login = () => {
                 className="absolute right-3 top-1/2 transform -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
                 disabled={isLoading}
               >
-                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                {showPassword ? (
+                  <EyeOff className="w-4 h-4" />
+                ) : (
+                  <Eye className="w-4 h-4" />
+                )}
               </button>
             </div>
           </div>
@@ -116,7 +122,7 @@ const Login = () => {
         </div>
       </div>
     </Card>
-  )
-}
+  );
+};
 
-export default Login
+export default Login;
