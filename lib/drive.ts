@@ -1,4 +1,4 @@
-import { Knowledgebase, DriveFile } from "@/lib/types";
+import { Knowledgebase, DriveFile, FileDetails } from "@/lib/types";
 export class DriveAPI {
   private async makeRequest(url: string) {
     const response = await fetch(url, {
@@ -31,7 +31,9 @@ export class DriveAPI {
     return response.files || [];
   }
 
-  async getFileInfo(fileId: string): Promise<DriveFile> {
+  async getFileInfo(
+    fileId: string
+  ): Promise<{ success: boolean; file: FileDetails }> {
     const url = `/api/drive/file/${fileId}`;
     return this.makeRequest(url);
   }

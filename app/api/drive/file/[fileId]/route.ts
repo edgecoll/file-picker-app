@@ -48,6 +48,6 @@ export async function GET(
     ).then((res) => res.json());
 
     console.log(data);
-    return NextResponse.json({ success: true, data });
+    return NextResponse.json({ success: true, file: data[params.fileId] });
   }
 }
