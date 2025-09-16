@@ -207,6 +207,9 @@ importers:
       '@types/react-dom':
         specifier: ^18
         version: 18.0.0
+      babel-jest:
+        specifier: ^29.7.0
+        version: 29.7.0(@babel/core@7.28.4)
       jest:
         specifier: ^29.7.0
         version: 29.7.0(@types/node@22.0.0)(node-notifier@10.0.1)

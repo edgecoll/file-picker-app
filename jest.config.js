@@ -13,6 +13,14 @@ const customJestConfig = {
   moduleNameMapping: {
     "^@/(.*)$": "<rootDir>/$1",
   },
+  globals: {
+    "ts-jest": {
+      useESM: true,
+    },
+  },
+  transform: {
+    "^.+\\.(js|jsx|ts|tsx)$": ["babel-jest", { presets: ["next/babel"] }],
+  },
   collectCoverageFrom: [
     "components/**/*.{js,jsx,ts,tsx}",
     "app/**/*.{js,jsx,ts,tsx}",
