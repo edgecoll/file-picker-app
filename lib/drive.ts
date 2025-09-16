@@ -14,11 +14,7 @@ export class DriveAPI {
     return response.json();
   }
 
-  async listFiles(
-    folderId = "root",
-    query?: string,
-    orderBy = "name"
-  ): Promise<DriveFile[]> {
+  async listFiles(): Promise<DriveFile[]> {
     const url = "/api/drive/list";
 
     const response = await this.makeRequest(url);
@@ -50,6 +46,37 @@ export class DriveAPI {
       currentPath
     )}`;
     return this.makeRequest(url);
+  }
+
+  async addFilesToKnowledgeBase(
+    knowledgebaseId: string,
+    resources: DriveFile[]
+  ): Promise<{
+    success: boolean;
+    files: DriveFile[];
+  }> {
+    const form = new FormData();
+    const fileContent = new Blob(["test file content"], {
+      type: resources[0].content_mime,
+    });
+    const fileName =
+      resources[0].inode_path.path.split("/").pop() || "file.txt";
+    form.append("file", fileContent, fileName);
+    form.append("file_name", fileName);
+    form.append("resource_type", "file");
+    form.append("resource_path", resources[0].inode_path.path);
+
+    const url = `/api/knowledge-bases/${knowledgebaseId}/create`;
+    const response = await fetch(url, {
+      method: "POST",
+      body: form,
+    });
+
+    if (!response.ok) {
+      throw new Error(`Error adding files: ${response.statusText}`);
+    }
+
+    return response.json();
   }
 
   async deleteKnowledgeBaseFile(

@@ -8,7 +8,7 @@ export default async function HomePage() {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  console.log("USER", user);
+
   return user ? (
     <main className="h-screen">
       <FilePicker user={user.user_metadata as User} />

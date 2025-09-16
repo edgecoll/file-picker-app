@@ -17,21 +17,30 @@ export async function DELETE(
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 401 });
   } else if (path) {
+    const parametersData = new URLSearchParams({
+      resource_path: path,
+    }).toString();
     const result = await fetch(
-      `${process.env.NEXT_PUBLIC_BACKEND_URL}/knowledge_bases/${
-        params.knowledgebaseId
-      }/resources/?resource_path=${encodeURIComponent(path)}`,
+      `${process.env.NEXT_PUBLIC_BACKEND_URL}/knowledge_bases/${params.knowledgebaseId}/resources/?${parametersData}`,
       {
         method: "DELETE",
         headers: {
+          "Content-Type": "application/json",
           Authorization: `Bearer ${session?.access_token}`,
           apikey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "",
-          contentType: "application/json",
         },
+        body: JSON.stringify({ resource_path: path }),
       }
-    ).then((res) => res.json());
+    ).then((res) => {
+      if (!res.ok) {
+        return { success: false };
+      }
+      return res.json();
+    });
 
-    console.log("Delete result:", result);
+    if (!result.success) {
+      return NextResponse.json({ success: false });
+    }
     const newPath = path ? path.split("/").slice(0, -1).join("/") : "/";
     const { data: knowlegebaseFiles } = await fetch(
       `${process.env.NEXT_PUBLIC_BACKEND_URL}/knowledge_bases/${
@@ -47,6 +56,6 @@ export async function DELETE(
 
     return NextResponse.json({ success: true, files: knowlegebaseFiles });
   } else {
-    return NextResponse.json({ error: "path not defined" }, { status: 404 });
+    return NextResponse.json({ success: false }, { status: 404 });
   }
 }

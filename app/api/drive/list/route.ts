@@ -40,7 +40,6 @@ export async function GET() {
       }
     ).then((res) => res.json());
 
-    console.log(rootResources);
     return NextResponse.json({ success: true, files: rootResources });
   }
 }

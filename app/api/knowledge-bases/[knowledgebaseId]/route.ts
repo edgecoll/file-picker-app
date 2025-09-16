@@ -27,6 +27,8 @@ export async function GET(
       }
     ).then((res) => res.json());
 
-    return NextResponse.json({ success: true, files: knowlegebaseFiles });
+    return knowlegebaseFiles
+      ? NextResponse.json({ success: true, files: knowlegebaseFiles })
+      : NextResponse.json({ success: false, files: [] });
   }
 }

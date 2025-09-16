@@ -4,17 +4,10 @@ import { DriveFile } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import {
-  FileIcon,
-  FolderIcon,
-  FileTextIcon,
-  ImageIcon,
-  VideoIcon,
-  MusicIcon,
-  ArchiveIcon,
-  Trash2Icon as DeleteIcon,
-} from "lucide-react";
+import { Trash2Icon as DeleteIcon } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
+import getFileIcon from "./file-icon";
+import { formatFileSize } from "./utils";
 
 interface FileItemProps {
   file: DriveFile;
@@ -24,50 +17,6 @@ interface FileItemProps {
   isSelected: boolean;
   isKnowledgeBase?: boolean;
   onDelete: (file: DriveFile) => void;
-}
-
-function getFileIcon(mimeType: string, size: string = "sm"): React.ReactNode {
-  const iconSize = size === "xl" ? "h-8 w-8" : "h-5 w-5";
-  if (mimeType === "directory") {
-    return <FolderIcon className={`${iconSize} text-blue-500`} />;
-  }
-
-  if (mimeType.startsWith("image/")) {
-    return <ImageIcon className={`${iconSize} text-green-500`} />;
-  }
-
-  if (mimeType.startsWith("video/")) {
-    return <VideoIcon className={`${iconSize} text-purple-500`} />;
-  }
-
-  if (mimeType.startsWith("audio/")) {
-    return <MusicIcon className={`${iconSize} text-orange-500`} />;
-  }
-
-  if (mimeType.includes("file")) {
-    return <FileTextIcon className={`${iconSize} text-red-500`} />;
-  }
-
-  if (mimeType.includes("zip") || mimeType.includes("archive")) {
-    return <ArchiveIcon className={`${iconSize} text-yellow-500`} />;
-  }
-
-  return <FileIcon className={`${iconSize} text-muted-foreground`} />;
-}
-
-function formatFileSize(bytes?: number): string {
-  if (!bytes) return "";
-
-  const units = ["B", "KB", "MB", "GB"];
-  let unitIndex = 0;
-  let fileSize = bytes;
-
-  while (fileSize >= 1024 && unitIndex < units.length - 1) {
-    fileSize /= 1024;
-    unitIndex++;
-  }
-
-  return `${fileSize.toFixed(1)} ${units[unitIndex]}`;
 }
 
 export function FileItem({
@@ -99,7 +48,7 @@ export function FileItem({
           } flex flex-col items-center space-y-2`}
         >
           <div className="flex items-center justify-center w-12 h-12 rounded-lg bg-muted">
-            {getFileIcon(file.inode_type, "xl")}
+            {getFileIcon(file.content_mime, "xl")}
           </div>
           <div className="text-center space-y-1 w-full">
             <p className="text-sm font-medium truncate" title={fileName}>
@@ -127,7 +76,7 @@ export function FileItem({
       onClick={() => onSelect(file)}
       onDoubleClick={() => onDoubleClick(file)}
     >
-      <div className="flex-shrink-0">{getFileIcon(file.inode_type)}</div>
+      <div className="flex-shrink-0">{getFileIcon(file.content_mime)}</div>
       <div className="flex-1 min-w-0">
         <p
           className="text-sm font-medium text-foreground truncate"

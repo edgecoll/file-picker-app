@@ -15,7 +15,12 @@ import { useToast } from "@/hooks/use-toast";
 import type { User } from "@/hooks/use-auth-state";
 import Header from "../header";
 import Footer from "../footer";
-import { alreadyExists, getValidSelectedFiles, parentExists } from "./utils";
+import {
+  alreadyExists,
+  getValidSelectedFiles,
+  parentExists,
+  handleFolderSelect,
+} from "./utils";
 import { FileDetailsModal } from "./file-details-modal";
 
 interface FilePickerProps {
@@ -68,61 +73,27 @@ export function FilePicker({
     hasActiveFilters,
   } = useFileSearch(files);
 
-  const handleFolderSelect = useCallback(
-    async (folderId: string) => {
-      const api = new DriveAPI();
-      let newFiles: DriveFile[] = [];
-      setFilesLoading(true);
-      setCurrentFolderId(folderId);
-
-      // Update breadcrumb path
-      if (folderId === "root") {
-        setBreadcrumbPath([{ id: "root", name: "My Drive" }]);
-        newFiles = await api.listFiles();
-      } else {
-        const folder = folders.find((f) => f.resource_id === folderId);
-        const existingInBreadcrumb = breadcrumbPath.find(
-          (b) => b.id === folderId
-        );
-        if (folder && !existingInBreadcrumb) {
-          setBreadcrumbPath((prev) => [
-            ...prev,
-            {
-              id: folder.resource_id,
-              name:
-                folder.inode_path.path.split("/").pop() ||
-                folder.inode_path.path,
-            },
-          ]);
-        } else {
-          const index = breadcrumbPath.findIndex((b) => b.id === folderId);
-          if (index !== -1) {
-            setBreadcrumbPath(breadcrumbPath.slice(0, index + 1));
-          }
-        }
-        newFiles = await api.getFolders(folderId);
-      }
-      const newFolders = newFiles.filter(
-        (file) => file.inode_type === "directory"
-      );
-      if (newFolders.length > 0) setFolders(newFolders);
-      setFiles(newFiles);
-      setFilesLoading(false);
-    },
-    [folders, files]
-  );
-
   const handleFileDoubleClick = useCallback(
     (file: DriveFile) => {
       if (file.inode_type === "directory") {
-        handleFolderSelect(file.resource_id);
+        console.log("FOLDERS", folders);
+        handleFolderSelect(
+          file.resource_id,
+          setFilesLoading,
+          setCurrentFolderId,
+          breadcrumbPath,
+          setBreadcrumbPath,
+          folders,
+          setFolders,
+          setFiles
+        );
         return;
       }
 
       setSelectedFileForDetails(file);
       setIsFileDetailsModalOpen(true);
     },
-    [handleFolderSelect]
+    [handleFolderSelect, folders, breadcrumbPath]
   );
 
   const handleFileSelect = useCallback(
@@ -172,14 +143,40 @@ export function FilePicker({
           <Sidebar
             folders={sidebarFolders}
             currentFolderId={currentFolderId}
-            onFolderSelect={handleFolderSelect}
+            onFolderSelect={(folderId) =>
+              handleFolderSelect(
+                folderId,
+                setFilesLoading,
+                setCurrentFolderId,
+                breadcrumbPath,
+                setBreadcrumbPath,
+                folders,
+                setFolders,
+                setFiles,
+                true
+              )
+            }
             isLoading={false}
           />
 
           {/* Main Content */}
           <div className="flex-1 flex flex-col overflow-hidden">
             {/* Breadcrumb */}
-            <Breadcrumb path={breadcrumbPath} onNavigate={handleFolderSelect} />
+            <Breadcrumb
+              path={breadcrumbPath}
+              onNavigate={(folderId) =>
+                handleFolderSelect(
+                  folderId,
+                  setFilesLoading,
+                  setCurrentFolderId,
+                  breadcrumbPath,
+                  setBreadcrumbPath,
+                  folders,
+                  setFolders,
+                  setFiles
+                )
+              }
+            />
 
             {/* Toolbar */}
             <Toolbar

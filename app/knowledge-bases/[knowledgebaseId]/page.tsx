@@ -2,7 +2,7 @@ import Login from "@/components/login";
 import { createClient } from "@/lib/supabase-client";
 import type { User } from "@/hooks/use-auth-state";
 import Header from "@/components/header";
-import KnowledgebaseFileList from "@/components/file-browser/knowledgebase-file-list";
+import KnowledgebaseFileList from "@/components/knowledge-base/knowledgebase-file-list";
 import { knowledgebaseData } from "@/app/api/knowledge-bases/create/constants";
 
 export default async function KnowledgeBasePage({

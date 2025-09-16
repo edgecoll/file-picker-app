@@ -15,7 +15,6 @@ import { Separator } from "@/components/ui/separator";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   FileIcon,
-  FolderIcon,
   CalendarIcon,
   UserIcon,
   LinkIcon,
@@ -26,33 +25,14 @@ import {
 import { formatDistanceToNow, format } from "date-fns";
 import type { DriveFile, FileDetails } from "@/lib/types";
 import { DriveAPI } from "@/lib/drive";
+import getFileIcon from "./file-icon";
+import { formatFileSize } from "./utils";
 
 interface FileDetailsModalProps {
   isOpen: boolean;
   onClose: () => void;
   file: DriveFile | null;
 }
-
-function formatFileSize(bytes: number): string {
-  const units = ["B", "KB", "MB", "GB"];
-  let unitIndex = 0;
-  let fileSize = bytes;
-
-  while (fileSize >= 1024 && unitIndex < units.length - 1) {
-    fileSize /= 1024;
-    unitIndex++;
-  }
-
-  return `${fileSize.toFixed(1)} ${units[unitIndex]}`;
-}
-
-function getFileIcon(mimeType: string): React.ReactNode {
-  if (mimeType === "directory") {
-    return <FolderIcon className="h-6 w-6 text-blue-500" />;
-  }
-  return <FileIcon className="h-6 w-6 text-muted-foreground" />;
-}
-
 export function FileDetailsModal({
   isOpen,
   onClose,
@@ -96,7 +76,7 @@ export function FileDetailsModal({
       <DialogContent className="max-w-2xl max-h-[80vh] p-0">
         <DialogHeader className="p-6 pb-4">
           <DialogTitle className="flex items-center gap-3 text-xl">
-            {getFileIcon(file.inode_type)}
+            {getFileIcon(file.content_mime)}
             <span className="truncate">{fileName}</span>
           </DialogTitle>
         </DialogHeader>
