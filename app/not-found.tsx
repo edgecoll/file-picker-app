@@ -1,8 +1,8 @@
-import Link from "next/link"
-import { Button } from "@/components/ui/button"
-import { Card } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Home, Search, FolderOpen, FileX } from "lucide-react"
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Home, Search, FolderOpen, FileX } from "lucide-react";
 
 export default function NotFound() {
   return (
@@ -16,7 +16,9 @@ export default function NotFound() {
                 <FileX className="w-16 h-16 md:w-20 md:h-20 text-primary" />
               </div>
               <div className="absolute -top-2 -right-2 w-8 h-8 bg-accent rounded-full flex items-center justify-center">
-                <span className="text-accent-foreground font-bold text-lg">?</span>
+                <span className="text-accent-foreground font-bold text-lg">
+                  ?
+                </span>
               </div>
             </div>
           </div>
@@ -28,20 +30,8 @@ export default function NotFound() {
 
           {/* Subheading */}
           <p className="text-lg md:text-xl text-muted-foreground mb-8 font-mono text-pretty">
-            The file you're looking for might have been moved or deleted.
+            The page you're looking for might have been moved or deleted.
           </p>
-
-          {/* Search Bar */}
-          <div className="mb-8 max-w-md mx-auto">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
-              <Input
-                type="text"
-                placeholder="Search for your files..."
-                className="pl-10 h-12 text-base bg-input border-border focus:ring-2 focus:ring-ring"
-              />
-            </div>
-          </div>
 
           {/* Navigation Options */}
           <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
@@ -52,7 +42,12 @@ export default function NotFound() {
               </Link>
             </Button>
 
-            <Button asChild variant="secondary" size="lg" className="w-full sm:w-auto">
+            <Button
+              asChild
+              variant="secondary"
+              size="lg"
+              className="w-full sm:w-auto"
+            >
               <Link href="/" className="flex items-center gap-2">
                 <FolderOpen className="w-4 h-4" />
                 Browse Files
@@ -62,17 +57,22 @@ export default function NotFound() {
 
           {/* Additional Help */}
           <div className="mt-8 pt-6 border-t border-border">
-            <p className="text-sm text-muted-foreground mb-2">Need help finding what you're looking for?</p>
+            <p className="text-sm text-muted-foreground mb-2">
+              Need help finding what you're looking for?
+            </p>
             <div className="flex flex-wrap justify-center gap-4 text-sm">
-              <Link href="/" className="text-primary hover:text-primary/80 transition-colors">
-                File Browser
-              </Link>
               <span className="text-border">•</span>
-              <Link href="/support" className="text-primary hover:text-primary/80 transition-colors">
+              <Link
+                href="https://www.stack-ai.com/"
+                className="text-primary hover:text-primary/80 transition-colors"
+              >
                 Support
               </Link>
               <span className="text-border">•</span>
-              <Link href="/contact" className="text-primary hover:text-primary/80 transition-colors">
+              <Link
+                href="https://www.stack-ai.com/demo?lp=talk-to-us-navbar"
+                className="text-primary hover:text-primary/80 transition-colors"
+              >
                 Contact Us
               </Link>
             </div>
@@ -86,5 +86,5 @@ export default function NotFound() {
         </div>
       </div>
     </div>
-  )
+  );
 }
