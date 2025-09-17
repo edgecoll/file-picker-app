@@ -1,22 +1,32 @@
-"use client"
+"use client";
 
-import { Button } from "@/components/ui/button"
-import { ChevronRightIcon, HomeIcon } from "lucide-react"
+import { Button } from "@/components/ui/button";
+import { ChevronRightIcon, HomeIcon } from "lucide-react";
 
 interface BreadcrumbItem {
-  id: string
-  name: string
+  id: string;
+  name: string;
 }
 
 interface BreadcrumbProps {
-  path: BreadcrumbItem[]
-  onNavigate: (folderId: string) => void
+  path: BreadcrumbItem[];
+  onNavigate: (folderId: string) => void;
+  isKnowledgeBase?: boolean;
 }
 
-export function Breadcrumb({ path, onNavigate }: BreadcrumbProps) {
+export function Breadcrumb({
+  path,
+  onNavigate,
+  isKnowledgeBase = false,
+}: BreadcrumbProps) {
   return (
     <div className="flex items-center space-x-1 p-4 border-b bg-sidebar">
-      <Button variant="ghost" size="sm" onClick={() => onNavigate("root")} className="h-8 px-2">
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={() => onNavigate(isKnowledgeBase ? "/" : "root")}
+        className="h-8 px-2"
+      >
         <HomeIcon className="h-4 w-4" />
       </Button>
 
@@ -35,5 +45,5 @@ export function Breadcrumb({ path, onNavigate }: BreadcrumbProps) {
         </div>
       ))}
     </div>
-  )
+  );
 }

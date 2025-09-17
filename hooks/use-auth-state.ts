@@ -1,59 +1,47 @@
-"use client"
-
-import { useState, useEffect } from "react"
-import { mockAuthState, type AuthState } from "@/lib/auth"
+export interface User {
+  name: string;
+  email: string;
+  picture: string;
+}
 
 export function useAuthState() {
-  const [authState, setAuthState] = useState<AuthState>({
-    isAuthenticated: false,
-    accessToken: null,
-    user: null,
-  })
-  const [isLoading, setIsLoading] = useState(true)
+  const login = async ({
+    email,
+    password,
+  }: {
+    email: string;
+    password: string;
+  }) => {
+    const loginResponse = await fetch("/api/auth/login", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ email, password }),
+    });
 
-  useEffect(() => {
-    // Check for stored auth state
-    const storedToken = localStorage.getItem("google_access_token")
-    const storedUser = localStorage.getItem("google_user")
+    const { success, error } = await loginResponse.json();
 
-    if (storedToken && storedUser) {
-      setAuthState({
-        isAuthenticated: true,
-        accessToken: storedToken,
-        user: JSON.parse(storedUser),
-      })
-    } else {
-      // Use mock state for demo purposes
-      setAuthState(mockAuthState)
-    }
+    return success ? { success: true, error: null } : { success: false, error };
+  };
 
-    setIsLoading(false)
-  }, [])
+  const logout = async () => {
+    const logoutResponse = await fetch("/api/auth/logout", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
 
-  const login = (accessToken: string, user: AuthState["user"]) => {
-    localStorage.setItem("google_access_token", accessToken)
-    localStorage.setItem("google_user", JSON.stringify(user))
-    setAuthState({
-      isAuthenticated: true,
-      accessToken,
-      user,
-    })
-  }
+    const { success } = await logoutResponse.json();
 
-  const logout = () => {
-    localStorage.removeItem("google_access_token")
-    localStorage.removeItem("google_user")
-    setAuthState({
-      isAuthenticated: false,
-      accessToken: null,
-      user: null,
-    })
-  }
+    if (success) window.location.reload();
+  };
 
   return {
-    authState,
-    isLoading,
+    // authState,
+    // isLoading,
     login,
     logout,
-  }
+  };
 }

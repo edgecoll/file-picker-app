@@ -1,32 +1,23 @@
-"use client"
+"use client";
 
-import type { DriveFolder } from "@/lib/google-drive"
-import { Button } from "@/components/ui/button"
-import { ScrollArea } from "@/components/ui/scroll-area"
-import { Skeleton } from "@/components/ui/skeleton"
-import { FolderIcon, ChevronDownIcon, HardDriveIcon } from "lucide-react"
-import { useState } from "react"
-
+import { DriveFile } from "@/lib/types";
+import { Button } from "@/components/ui/button";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Skeleton } from "@/components/ui/skeleton";
+import { FolderIcon, ChevronDownIcon, HardDriveIcon } from "lucide-react";
 interface SidebarProps {
-  folders: DriveFolder[]
-  currentFolderId: string
-  onFolderSelect: (folderId: string) => void
-  isLoading?: boolean
+  folders: DriveFile[];
+  currentFolderId: string;
+  onFolderSelect: (folderId: string) => void;
+  isLoading?: boolean;
 }
 
-export function Sidebar({ folders, currentFolderId, onFolderSelect, isLoading = false }: SidebarProps) {
-  const [expandedFolders, setExpandedFolders] = useState<Set<string>>(new Set(["root"]))
-
-  const toggleFolder = (folderId: string) => {
-    const newExpanded = new Set(expandedFolders)
-    if (newExpanded.has(folderId)) {
-      newExpanded.delete(folderId)
-    } else {
-      newExpanded.add(folderId)
-    }
-    setExpandedFolders(newExpanded)
-  }
-
+export function Sidebar({
+  folders,
+  currentFolderId,
+  onFolderSelect,
+  isLoading = false,
+}: SidebarProps) {
   if (isLoading) {
     return (
       <div className="w-64 border-r bg-sidebar p-4 space-y-2">
@@ -41,15 +32,15 @@ export function Sidebar({ folders, currentFolderId, onFolderSelect, isLoading = 
           </div>
         ))}
       </div>
-    )
+    );
   }
 
   return (
-    <div className="w-64 border-r bg-sidebar">
+    <div className="w-64 border-r bg-sidebar hidden sm:block">
       <div className="p-4 border-b">
         <div className="flex items-center space-x-2">
           <HardDriveIcon className="h-5 w-5 text-primary" />
-          <span className="font-semibold text-sidebar-foreground">Google Drive</span>
+          <span className="font-semibold text-sidebar-foreground">Drive</span>
         </div>
       </div>
 
@@ -70,14 +61,16 @@ export function Sidebar({ folders, currentFolderId, onFolderSelect, isLoading = 
           <div className="pl-4 space-y-1">
             {folders.map((folder) => (
               <Button
-                key={folder.id}
-                variant={currentFolderId === folder.id ? "secondary" : "ghost"}
+                key={folder.resource_id}
+                variant={
+                  currentFolderId === folder.resource_id ? "secondary" : "ghost"
+                }
                 className="w-full justify-start text-sm"
-                onClick={() => onFolderSelect(folder.id)}
+                onClick={() => onFolderSelect(folder.resource_id)}
               >
                 <div className="flex items-center space-x-2">
                   <FolderIcon className="h-4 w-4" />
-                  <span className="truncate">{folder.name}</span>
+                  <span className="truncate">{folder.inode_path.path}</span>
                 </div>
               </Button>
             ))}
@@ -85,5 +78,5 @@ export function Sidebar({ folders, currentFolderId, onFolderSelect, isLoading = 
         </div>
       </ScrollArea>
     </div>
-  )
+  );
 }
