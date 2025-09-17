@@ -48,7 +48,7 @@ const Login = () => {
   };
 
   return (
-    <Card className="p-8 w-full max-w-md mx-auto shadow-lg border-0 bg-card/50 backdrop-blur-sm">
+    <Card className="p-8 mt-8 w-full max-w-md mx-auto shadow-lg border-0 bg-card/50 backdrop-blur-sm">
       <div className="flex flex-col items-center space-y-6">
         <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center ring-2 ring-primary/20">
           <UserIcon className="w-8 h-8 text-primary" />
@@ -76,6 +76,9 @@ const Login = () => {
                 placeholder="Enter your email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") handleLogin();
+                }}
                 className="pl-10 h-11 rounded-lg border-2 focus:border-primary transition-colors"
                 disabled={isLoading}
               />
@@ -94,6 +97,9 @@ const Login = () => {
                 placeholder="Enter your password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") handleLogin();
+                }}
                 className="pl-10 pr-10 h-11 rounded-lg border-2 focus:border-primary transition-colors"
                 disabled={isLoading}
               />
