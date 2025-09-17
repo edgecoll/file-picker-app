@@ -20,7 +20,9 @@ const Header = ({
       <div className="flex items-center space-x-3">
         <h1 className="text-xl font-semibold text-foreground">File Picker</h1>
         {selectedFiles.length > 0 && (
-          <Badge variant="secondary">{selectedFiles.length} selected</Badge>
+          <Badge className="hidden sm:block" variant="secondary">
+            {selectedFiles.length} selected
+          </Badge>
         )}
       </div>
       <div className="flex items-center space-x-3">

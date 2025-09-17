@@ -17,6 +17,7 @@ interface FileItemProps {
   isSelected: boolean;
   isKnowledgeBase?: boolean;
   onDelete: (file: DriveFile) => void;
+  isMobile: boolean;
 }
 
 export function FileItem({
@@ -27,6 +28,7 @@ export function FileItem({
   isSelected,
   isKnowledgeBase = false,
   onDelete,
+  isMobile,
 }: FileItemProps) {
   const isFolder = file.inode_type === "directory";
   const modifiedDate = new Date(file.modified_at);
@@ -74,34 +76,51 @@ export function FileItem({
   return (
     <div
       data-testid="file-item"
-      className={`flex flex-row items-center space-x-3 p-3 rounded-lg cursor-pointer transition-all hover:bg-accent/50 ${
+      className={`flex flex-row items-center space-x-4 p-2 sm:p-3 rounded-lg cursor-pointer transition-all hover:bg-accent/50 ${
         isSelected ? "bg-accent/10 ring-1 ring-primary" : ""
       }`}
-      onClick={() => onSelect(file)}
-      onDoubleClick={() => onDoubleClick(file)}
     >
-      <div className="flex-shrink-0">{getFileIcon(file.content_mime)}</div>
-      <div className="flex-1 min-w-0">
-        <p
-          className="text-sm font-medium text-foreground truncate"
-          title={fileName}
-        >
-          {fileName}
-        </p>
-        <p className="text-xs text-muted-foreground">Modified {timeAgo}</p>
-      </div>
-      <div className="flex items-center space-x-2 text-xs text-muted-foreground">
-        {!isFolder && file.size && <span>{formatFileSize(file.size)}</span>}
-        {!isFolder && (
-          <Button
-            onClick={() => onDelete(file)}
-            variant="ghost"
-            size="sm"
-            className="h-6 w-6 p-0"
+      {!isKnowledgeBase && isMobile && (
+        <input
+          type="checkbox"
+          checked={isSelected}
+          onChange={() => onDoubleClick(file)}
+          onClick={(e) => e.stopPropagation()}
+          className="h-4 w-4"
+          data-testid="file-item-checkbox"
+        />
+      )}
+      <div
+        data-testid="file-item-content"
+        className="flex items-center space-x-4 flex-1 min-w-0"
+        onClick={() => onSelect(file)}
+        onDoubleClick={() => onDoubleClick(file)}
+      >
+        <div className="flex-shrink-0">{getFileIcon(file.content_mime)}</div>
+        <div className="flex-1 min-w-0">
+          <p
+            className="text-sm font-medium text-foreground truncate"
+            title={fileName}
           >
-            {isKnowledgeBase && <DeleteIcon className="h-3 w-3" />}
-          </Button>
-        )}
+            {fileName}
+          </p>
+          <p className="text-xs text-muted-foreground">Modified {timeAgo}</p>
+        </div>
+        <div className="flex items-center space-x-2 text-xs text-muted-foreground">
+          {!isFolder && file.size && <span>{formatFileSize(file.size)}</span>}
+          {!isFolder && (
+            <Button
+              onClick={() => onDelete(file)}
+              variant="ghost"
+              size="sm"
+              className={`h-6 w-6 p-0 ${
+                !isKnowledgeBase ? "hidden group-hover:inline-flex" : ""
+              }`}
+            >
+              {<DeleteIcon className="h-3 w-3" />}
+            </Button>
+          )}
+        </div>
       </div>
     </div>
   );

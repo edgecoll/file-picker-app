@@ -1,21 +1,34 @@
-"use client"
+"use client";
 
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { GridIcon, ListIcon, SearchIcon, SortAscIcon, SortDescIcon, RefreshCwIcon } from "lucide-react"
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  GridIcon,
+  ListIcon,
+  SearchIcon,
+  SortAscIcon,
+  SortDescIcon,
+  RefreshCwIcon,
+} from "lucide-react";
 
 interface ToolbarProps {
-  viewMode: "grid" | "list"
-  onViewModeChange: (mode: "grid" | "list") => void
-  searchQuery: string
-  onSearchChange: (query: string) => void
-  sortBy: string
-  onSortChange: (sortBy: string) => void
-  sortOrder: "asc" | "desc"
-  onSortOrderChange: (order: "asc" | "desc") => void
-  onRefresh: () => void
-  isLoading?: boolean
+  viewMode: "grid" | "list";
+  onViewModeChange: (mode: "grid" | "list") => void;
+  searchQuery: string;
+  onSearchChange: (query: string) => void;
+  sortBy: string;
+  onSortChange: (sortBy: string) => void;
+  sortOrder: "asc" | "desc";
+  onSortOrderChange: (order: "asc" | "desc") => void;
+  onRefresh: () => void;
+  isLoading?: boolean;
 }
 
 export function Toolbar({
@@ -31,7 +44,7 @@ export function Toolbar({
   isLoading = false,
 }: ToolbarProps) {
   return (
-    <div className="flex items-center justify-between gap-4 p-4 border-b bg-card">
+    <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 border-b bg-card">
       <div className="flex items-center gap-2">
         <div className="relative">
           <SearchIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -39,12 +52,12 @@ export function Toolbar({
             placeholder="Search files..."
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
-            className="pl-10 w-64"
+            className="pl-10 w-54 sm:w-64 bg-white"
           />
         </div>
 
         <Select value={sortBy} onValueChange={onSortChange}>
-          <SelectTrigger className="w-32">
+          <SelectTrigger className="w-22 sm:w-32 bg-white">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -54,14 +67,31 @@ export function Toolbar({
           </SelectContent>
         </Select>
 
-        <Button variant="outline" size="sm" onClick={() => onSortOrderChange(sortOrder === "asc" ? "desc" : "asc")}>
-          {sortOrder === "asc" ? <SortAscIcon className="h-4 w-4" /> : <SortDescIcon className="h-4 w-4" />}
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() =>
+            onSortOrderChange(sortOrder === "asc" ? "desc" : "asc")
+          }
+        >
+          {sortOrder === "asc" ? (
+            <SortAscIcon className="h-4 w-4" />
+          ) : (
+            <SortDescIcon className="h-4 w-4" />
+          )}
         </Button>
       </div>
 
-      <div className="flex items-center gap-2">
-        <Button variant="outline" size="sm" onClick={onRefresh} disabled={isLoading}>
-          <RefreshCwIcon className={`h-4 w-4 ${isLoading ? "animate-spin" : ""}`} />
+      <div className="hidden sm:flex items-center gap-2">
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={onRefresh}
+          disabled={isLoading}
+        >
+          <RefreshCwIcon
+            className={`h-4 w-4 ${isLoading ? "animate-spin" : ""}`}
+          />
         </Button>
 
         <div className="flex items-center border rounded-md">
@@ -84,5 +114,5 @@ export function Toolbar({
         </div>
       </div>
     </div>
-  )
+  );
 }

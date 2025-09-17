@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { FileList } from "@/components/file-browser/file-list";
 import { DriveAPI } from "@/lib/drive";
 import { DriveFile } from "@/lib/types";
-import { LoadingSkeleton } from "../file-browser/loading-skeleton";
+import { LoadingSkeleton } from "../file-browser/loading-filepicker-skeleton";
 import { Breadcrumb } from "../file-browser/breadcrumb";
 import { useToast } from "@/hooks/use-toast";
 import { AddFilesModal } from "./add-files-modal";
@@ -56,14 +56,14 @@ const KnowledgebaseFileList = ({
   }, [knowledgebaseId]);
 
   const selectedFiles: DriveFile[] = [];
-  const handleFileSelect = (file: DriveFile) => {
+  const selectItem = (file: DriveFile) => {
     // For demonstration, we'll just log the selected file.
     console.log("Selected file:", file);
     // In a real application, you might want to update state or perform other actions.
     // Here, we can manage selected files if needed.
   };
 
-  const handleFileDoubleClick = (file: DriveFile) => {
+  const openItem = (file: DriveFile) => {
     if (file.inode_type === "directory") {
       const newPath = "/" + file.inode_path.path;
       setBreadcrumbPath((prev) => [
@@ -136,7 +136,7 @@ const KnowledgebaseFileList = ({
               placeholder="Search files..."
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
-              className="pl-10 w-60 sm:w-64"
+              className="pl-10 w-60 sm:w-64 bg-white"
             />
           </div>
         </div>
@@ -150,15 +150,16 @@ const KnowledgebaseFileList = ({
         </Button>
       </div>
 
-      <div className="w-full px-0 sm:px-6">
+      <div className="w-full pt-2 sm:pt-0 px-2 sm:px-6">
         <FileList
           files={filteredFiles}
           viewMode={"list"}
           selectedFiles={selectedFiles}
-          onFileSelect={handleFileSelect}
-          onFileDoubleClick={handleFileDoubleClick}
+          onFileSelect={openItem}
+          onFileDoubleClick={openItem}
           isKnowledgeBase
           onFileDelete={handleDeleteFile}
+          isMobile={false}
         />
       </div>
       {/* File Details Modal */}
