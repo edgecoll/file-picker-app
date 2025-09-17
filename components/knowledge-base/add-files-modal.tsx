@@ -1,157 +1,114 @@
-"use client";
+"use client"
 
-import type React from "react";
-
-import { useState, useEffect, useCallback } from "react";
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import type { DriveFile } from "@/lib/types";
-import { DriveAPI } from "@/lib/drive";
-import { handleFolderSelect } from "../file-browser/utils";
-import { Badge } from "../ui/badge";
-import getFileIcon from "../file-browser/file-icon";
-import { formatFileSize } from "../file-browser/utils";
+import { useState, useEffect } from "react"
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Button } from "@/components/ui/button"
+import { ScrollArea } from "@/components/ui/scroll-area"
+import type { DriveFile } from "@/lib/types"
+import { DriveAPI } from "@/lib/drive"
+import { handleFolderSelect } from "../file-browser/utils"
+import { Badge } from "../ui/badge"
+import getFileIcon from "../file-browser/file-icon"
+import { formatFileSize } from "../file-browser/utils"
 
 interface AddFilesModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-  knowledgebaseId: string;
+  isOpen: boolean
+  onClose: () => void
+  knowledgebaseId: string
 }
 
-export function AddFilesModal({
-  isOpen,
-  onClose,
-  knowledgebaseId,
-}: AddFilesModalProps) {
-  const [filesLoading, setFilesLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [files, setFiles] = useState<DriveFile[] | null>(null);
-  const [selectedFiles, setSelectedFiles] = useState<DriveFile[]>([]);
-  const [folders, setFolders] = useState<DriveFile[]>([]);
-  const [breadcrumbPath, setBreadcrumbPath] = useState([
-    { id: "root", name: "My Drive" },
-  ]);
+export function AddFilesModal({ isOpen, onClose, knowledgebaseId }: AddFilesModalProps) {
+  const [filesLoading, setFilesLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [files, setFiles] = useState<DriveFile[] | null>(null)
+  const [selectedFiles, setSelectedFiles] = useState<DriveFile[]>([])
+  const [folders, setFolders] = useState<DriveFile[]>([])
+  const [breadcrumbPath, setBreadcrumbPath] = useState([{ id: "root", name: "My Drive" }])
 
   useEffect(() => {
     if (isOpen) {
-      fetchFileList();
+      fetchFileList()
     }
-  }, [isOpen]);
+  }, [isOpen])
 
   const fetchFileList = async () => {
-    setFilesLoading(true);
-    setError(null);
+    setFilesLoading(true)
+    setError(null)
 
     try {
-      const api = new DriveAPI();
-      const fetchedFiles = await api.listFiles();
-      setFiles(fetchedFiles);
-      const folders = fetchedFiles.filter(
-        (file) => file.inode_type === "directory"
-      );
-      setFolders(folders);
+      const api = new DriveAPI()
+      const fetchedFiles = await api.listFiles()
+      setFiles(fetchedFiles)
+      const folders = fetchedFiles.filter((file) => file.inode_type === "directory")
+      setFolders(folders)
     } catch (err) {
-      setError("Failed to load files. Please try again.");
+      setError("Failed to load files. Please try again.")
     } finally {
-      setFilesLoading(false);
+      setFilesLoading(false)
     }
-  };
+  }
 
   const handleAddFilesToKnowledgeBase = async () => {
-    setFilesLoading(true);
+    setFilesLoading(true)
     try {
-      const api = new DriveAPI();
-      const result = await api.addFilesToKnowledgeBase(
-        knowledgebaseId,
-        selectedFiles
-      );
+      const api = new DriveAPI()
+      const result = await api.addFilesToKnowledgeBase(knowledgebaseId, selectedFiles)
       if (result.success) {
-        onClose();
+        onClose()
       } else {
-        setError(
-          "Failed to add files to the knowledge base. Please try again."
-        );
+        setError("Failed to add files to the knowledge base. Please try again.")
       }
     } catch (err) {
-      setError("An error occurred. Please try again.");
+      setError("An error occurred. Please try again.")
     } finally {
-      setFilesLoading(false);
+      setFilesLoading(false)
     }
-  };
+  }
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-4xl sm:max-h-[70vh] p-0">
-        <DialogHeader className="pl-6 pt-4">
-          <DialogTitle className="flex flex-col items-center gap-3 text-xl">
-            <div>
+      <DialogContent className="w-[95vw] max-w-4xl h-[90vh] max-h-[90vh] p-0 flex flex-col">
+        <DialogHeader className="px-4 sm:px-6 pt-4 flex-shrink-0">
+          <DialogTitle className="flex flex-col items-center gap-3 text-lg sm:text-xl">
+            <div className="text-center">
               File Picker{" "}
-              {selectedFiles.length > 0 && (
-                <Badge variant="secondary">
-                  {selectedFiles.length} selected
-                </Badge>
-              )}
+              {selectedFiles.length > 0 && <Badge variant="secondary">{selectedFiles.length} selected</Badge>}
             </div>
-            <div className="text-sm">
+            <div className="text-xs sm:text-sm text-center px-2">
               Limited version: You can only upload one file at a time
             </div>
           </DialogTitle>
         </DialogHeader>
 
-        <ScrollArea className="px-6 pb-6">
+        <ScrollArea className="flex-1 px-4 sm:px-6 min-h-0">
           {filesLoading ? (
             <div className="flex items-center justify-center py-8">
               <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
             </div>
           ) : error ? (
             <div className="text-center py-8">
-              <p className="text-destructive mb-4">{error}</p>
-              <Button onClick={fetchFileList} variant="outline">
+              <p className="text-destructive mb-4 text-sm px-2">{error}</p>
+              <Button onClick={fetchFileList} variant="outline" size="sm">
                 Try Again
               </Button>
             </div>
           ) : files ? (
-            <div className="max-h-[450px]">
-              <div className="flex min-h-max flex-col gap-1 rounded-t-lg border border-border bg-background px-1 top-12">
-                <div className="transition-color sticky flex h-9 items-center gap-2 pl-2.5 text-sm">
+            <div className="pb-4">
+              <div className="flex min-h-max flex-col gap-1 rounded-t-lg border border-border bg-background px-1">
+                <div className="sticky flex h-9 items-center gap-2 pl-2 sm:pl-2.5 text-xs sm:text-sm">
                   <div className="flex flex-grow items-center gap-2">
-                    {/*
-                    // Select/Deselect all functionality can be added later
-                    <input
-                      type="checkbox"
-                      className="h-4 w-4"
-                      checked={selectedFiles.length === files.length}
-                      onChange={(e) => {
-                        if (e.target.checked) {
-                          setSelectedFiles(files.map((file) => file));
-                        } else {
-                          setSelectedFiles([]);
-                        }
-                      }}
-                    />*/}
                     <p>Name</p>
                   </div>
-                  <div style={{ width: "5rem" }}>Size</div>
+                  <div className="hidden xs:block w-16 sm:w-20 text-right">Size</div>
                 </div>
               </div>
               {breadcrumbPath.length > 1 && (
                 <div className="relative flex min-h-max flex-col gap-1 border border-t-0 border-b-0 border-border bg-background p-1">
                   <div
-                    className="flex h-9 items-center gap-0.5 rounded-md pl-2.5 text-sm transition-colors cursor-pointer hover:bg-gray-100"
+                    className="flex h-9 items-center gap-0.5 rounded-md pl-2 sm:pl-2.5 text-xs sm:text-sm transition-colors cursor-pointer hover:bg-gray-100"
                     onClick={() => {
                       if (breadcrumbPath.length > 1) {
-                        const newPath = breadcrumbPath.slice(
-                          0,
-                          breadcrumbPath.length - 1
-                        );
-                        const newFolderId =
-                          newPath[newPath.length - 1].id || "root";
+                        const newPath = breadcrumbPath.slice(0, breadcrumbPath.length - 1)
+                        const newFolderId = newPath[newPath.length - 1].id || "root"
                         handleFolderSelect(
                           newFolderId,
                           setFilesLoading,
@@ -160,16 +117,15 @@ export function AddFilesModal({
                           setBreadcrumbPath,
                           folders,
                           setFolders,
-                          setFiles
-                        );
+                          setFiles,
+                        )
                       }
                     }}
                   >
                     <div className="flex w-full items-center gap-2">
                       <span className="text-lg text-gray-400">{"←"}</span>
-                      <span className="text-gray-400">
-                        Back to /
-                        {breadcrumbPath[breadcrumbPath.length - 1].name}
+                      <span className="text-gray-400 truncate">
+                        Back to /{breadcrumbPath[breadcrumbPath.length - 1].name}
                       </span>
                     </div>
                   </div>
@@ -190,82 +146,79 @@ export function AddFilesModal({
                             setBreadcrumbPath,
                             folders,
                             setFolders,
-                            setFiles
-                          );
+                            setFiles,
+                          )
                       }}
-                      className="flex h-9 items-center gap-0.5 rounded-md pl-2.5 text-sm transition-colors cursor-pointer hover:bg-gray-100"
+                      className="flex h-9 items-center gap-0.5 rounded-md pl-2 sm:pl-2.5 text-xs sm:text-sm transition-colors cursor-pointer hover:bg-gray-100"
                     >
-                      <div className="flex w-full items-center gap-2">
+                      <div className="flex w-full items-center gap-2 min-w-0">
                         {file.inode_type !== "directory" && (
                           <input
                             type="checkbox"
-                            className="h-4 w-4"
-                            checked={selectedFiles.some(
-                              (f) => f.resource_id === file.resource_id
-                            )}
+                            className="h-3 w-3 sm:h-4 sm:w-4 flex-shrink-0"
+                            checked={selectedFiles.some((f) => f.resource_id === file.resource_id)}
                             onChange={(e) => {
                               if (e.target.checked) {
-                                setSelectedFiles((prev) => [...prev, file]);
+                                setSelectedFiles((prev) => [...prev, file])
                               } else {
-                                setSelectedFiles(
-                                  selectedFiles.filter(
-                                    (f) => f.resource_id !== file.resource_id
-                                  )
-                                );
+                                setSelectedFiles(selectedFiles.filter((f) => f.resource_id !== file.resource_id))
                               }
                             }}
                           />
                         )}
-                        <div className="flex flex-grow items-center gap-2">
-                          {getFileIcon(file.content_mime)}
-                          <span className="truncate">
-                            {file.inode_path.path.split("/").pop()}
-                          </span>
+                        <div className="flex flex-grow items-center gap-2 min-w-0">
+                          <div className="flex-shrink-0">{getFileIcon(file.content_mime)}</div>
+                          <span className="truncate flex-1">{file.inode_path.path.split("/").pop()}</span>
                         </div>
                         {file.inode_type !== "directory" && (
-                          <div style={{ width: "5rem" }}>
+                          <div className="hidden xs:block w-16 sm:w-20 text-right text-xs sm:text-sm flex-shrink-0">
                             {formatFileSize(file.size)}
                           </div>
                         )}
                       </div>
                     </div>
-                  );
+                  )
                 })}
               </div>
             </div>
           ) : (
             <div className="text-center py-8">
-              <p className="text-muted-foreground">No files available</p>
+              <p className="text-muted-foreground text-sm">No files available</p>
             </div>
           )}
         </ScrollArea>
-        <DialogFooter className="w-full flex p-4 items-center sm:justify-between">
-          <Button
-            className="cursor-pointer"
-            variant="outline"
-            onClick={onClose}
-          >
-            Cancel
-          </Button>
-          <div className="flex flex-row gap-4">
+        <DialogFooter className="flex-shrink-0 p-3 sm:p-4 border-t">
+          <div className="flex flex-col sm:flex-row w-full gap-2 sm:gap-0 sm:justify-between">
             <Button
-              className="cursor-pointer"
+              className="cursor-pointer order-2 sm:order-1 bg-transparent"
               variant="outline"
-              onClick={() => setSelectedFiles([])}
-              disabled={selectedFiles.length === 0}
+              onClick={onClose}
+              size="sm"
             >
-              Clear
+              Cancel
             </Button>
-            <Button
-              className="cursor-pointer"
-              onClick={handleAddFilesToKnowledgeBase}
-              disabled={selectedFiles.length === 0}
-            >
-              Add Selected Files
-            </Button>
+            <div className="flex flex-col xs:flex-row gap-2 order-1 sm:order-2">
+              <Button
+                className="cursor-pointer bg-transparent"
+                variant="outline"
+                onClick={() => setSelectedFiles([])}
+                disabled={selectedFiles.length === 0}
+                size="sm"
+              >
+                Clear
+              </Button>
+              <Button
+                className="cursor-pointer"
+                onClick={handleAddFilesToKnowledgeBase}
+                disabled={selectedFiles.length === 0}
+                size="sm"
+              >
+                Add Selected Files
+              </Button>
+            </div>
           </div>
         </DialogFooter>
       </DialogContent>
     </Dialog>
-  );
+  )
 }
