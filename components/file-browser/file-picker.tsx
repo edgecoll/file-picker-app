@@ -31,7 +31,7 @@ interface FilePickerProps {
 
 export function FilePicker({
   multiSelect = true,
-  maxFiles = 50,
+  maxFiles = 25,
   user,
 }: FilePickerProps) {
   const { toast } = useToast();
@@ -76,7 +76,6 @@ export function FilePicker({
   const handleFileDoubleClick = useCallback(
     (file: DriveFile) => {
       if (file.inode_type === "directory") {
-        console.log("FOLDERS", folders);
         handleFolderSelect(
           file.resource_id,
           setFilesLoading,
@@ -135,11 +134,9 @@ export function FilePicker({
   return (
     <ErrorBoundary>
       <div className="flex flex-col h-screen bg-background">
-        {/* Header */}
         <Header selectedFiles={selectedFiles} user={user} />
 
         <div className="flex flex-1 overflow-hidden">
-          {/* Sidebar */}
           <Sidebar
             folders={sidebarFolders}
             currentFolderId={currentFolderId}
@@ -159,9 +156,7 @@ export function FilePicker({
             isLoading={false}
           />
 
-          {/* Main Content */}
           <div className="flex-1 flex flex-col overflow-hidden">
-            {/* Breadcrumb */}
             <Breadcrumb
               path={breadcrumbPath}
               onNavigate={(folderId) =>
@@ -178,7 +173,6 @@ export function FilePicker({
               }
             />
 
-            {/* Toolbar */}
             <Toolbar
               viewMode={viewMode}
               onViewModeChange={setViewMode}
@@ -192,7 +186,6 @@ export function FilePicker({
               isLoading={filesLoading}
             />
 
-            {/* Filter Bar */}
             {(hasActiveFilters || filteredFiles.length !== files.length) && (
               <FilterBar
                 filters={filters}
@@ -203,7 +196,6 @@ export function FilePicker({
               />
             )}
 
-            {/* File List */}
             <div className="flex-1 overflow-auto p-4">
               {filesLoading ? (
                 <LoadingSkeleton viewMode={viewMode} />
@@ -221,14 +213,12 @@ export function FilePicker({
           </div>
         </div>
 
-        {/* Footer */}
         <Footer
           selectedFiles={selectedFiles}
           setSelectedFiles={setSelectedFiles}
           maxFiles={maxFiles}
         />
 
-        {/* File Details Modal */}
         <FileDetailsModal
           isOpen={isFileDetailsModalOpen}
           onClose={() => {
