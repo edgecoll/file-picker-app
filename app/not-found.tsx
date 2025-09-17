@@ -1,8 +1,7 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Home, Search, FolderOpen, FileX } from "lucide-react";
+import { Home, FolderOpen, FileX } from "lucide-react";
 
 export default function NotFound() {
   return (

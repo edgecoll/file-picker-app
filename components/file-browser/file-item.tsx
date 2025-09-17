@@ -36,6 +36,8 @@ export function FileItem({
   if (viewMode === "grid") {
     return (
       <Card
+        data-testId="file-item"
+        aria-selected={isSelected}
         className={`p-3 cursor-pointer transition-all hover:shadow-md ${
           isSelected ? "ring-2 ring-primary bg-accent/10" : ""
         }`}
@@ -43,6 +45,7 @@ export function FileItem({
         onDoubleClick={() => onDoubleClick(file)}
       >
         <div
+          data-testid="file-item-content"
           className={`${
             file.inode_type === "directory" ? "mt-4" : "mt-0"
           } flex flex-col items-center space-y-2`}
@@ -70,7 +73,8 @@ export function FileItem({
 
   return (
     <div
-      className={`flex items-center space-x-3 p-3 rounded-lg cursor-pointer transition-all hover:bg-accent/50 ${
+      data-testid="file-item"
+      className={`flex flex-row items-center space-x-3 p-3 rounded-lg cursor-pointer transition-all hover:bg-accent/50 ${
         isSelected ? "bg-accent/10 ring-1 ring-primary" : ""
       }`}
       onClick={() => onSelect(file)}

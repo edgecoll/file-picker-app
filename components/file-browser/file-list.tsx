@@ -28,6 +28,8 @@ export function FileList({
   if (isLoading) {
     return (
       <div
+        data-testid="loading-skeleton"
+        aria-live="polite"
         className={
           viewMode === "grid"
             ? "grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4"
@@ -100,6 +102,7 @@ export function FileList({
 
   return (
     <div
+      data-testid="file-list-container"
       className={
         viewMode === "grid"
           ? "grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4"

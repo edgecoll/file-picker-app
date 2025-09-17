@@ -23,6 +23,7 @@ const Login = () => {
   const handleLogin = async () => {
     if (!isFormValid) return;
 
+    console.log("ENTRA A LOGIN");
     setIsLoading(true);
     const { success, error } = await login({
       email: email.trim(),
