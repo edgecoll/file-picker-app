@@ -1,61 +1,79 @@
-"use client"
+"use client";
 
-import { useState, useEffect } from "react"
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { Separator } from "@/components/ui/separator"
-import { ScrollArea } from "@/components/ui/scroll-area"
-import { FileIcon, CalendarIcon, UserIcon, LinkIcon, HashIcon, HardDriveIcon, ExternalLinkIcon } from "lucide-react"
-import { formatDistanceToNow, format } from "date-fns"
-import type { DriveFile, FileDetails } from "@/lib/types"
-import { DriveAPI } from "@/lib/drive"
-import getFileIcon from "./file-icon"
-import { formatFileSize } from "./utils"
+import { useState, useEffect } from "react";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import {
+  FileIcon,
+  CalendarIcon,
+  UserIcon,
+  LinkIcon,
+  HashIcon,
+  HardDriveIcon,
+  ExternalLinkIcon,
+} from "lucide-react";
+import { formatDistanceToNow, format } from "date-fns";
+import type { DriveFile, FileDetails } from "@/lib/types";
+import { DriveAPI } from "@/lib/drive";
+import getFileIcon from "./file-icon";
+import { formatFileSize } from "./utils";
 
 interface FileDetailsModalProps {
-  isOpen: boolean
-  onClose: () => void
-  file: DriveFile | null
+  isOpen: boolean;
+  onClose: () => void;
+  file: DriveFile | null;
 }
-export function FileDetailsModal({ isOpen, onClose, file }: FileDetailsModalProps) {
-  const [fileDetails, setFileDetails] = useState<FileDetails | null>(null)
-  const [isLoading, setIsLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+export function FileDetailsModal({
+  isOpen,
+  onClose,
+  file,
+}: FileDetailsModalProps) {
+  const [fileDetails, setFileDetails] = useState<FileDetails | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (isOpen && file) {
-      fetchFileDetails()
+      fetchFileDetails();
     }
-  }, [isOpen, file])
+  }, [isOpen, file]);
 
   const fetchFileDetails = async () => {
-    if (!file) return
+    if (!file) return;
 
-    setIsLoading(true)
-    setError(null)
+    setIsLoading(true);
+    setError(null);
 
     try {
-      const api = new DriveAPI()
-      const details = await api.getFileInfo(file.resource_id)
-      setFileDetails(details.file)
+      const api = new DriveAPI();
+      const details = await api.getFileInfo(file.resource_id);
+      setFileDetails(details.file);
     } catch (err) {
-      setError("Failed to load file details")
-      console.error("Error fetching file details:", err)
+      setError("Failed to load file details");
+      console.error("Error fetching file details:", err);
     } finally {
-      setIsLoading(false)
+      setIsLoading(false);
     }
-  }
+  };
 
-  if (!file) return null
+  if (!file) return null;
 
-  const fileName = file.inode_path.path.split("/").pop() || file.inode_path.path
+  const fileName =
+    file.inode_path.path.split("/").pop() || file.inode_path.path;
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="w-[95vw] max-w-2xl h-[90vh] max-h-[90vh] p-0 m-4">
-        <DialogHeader className="p-4 sm:p-6 pb-3 sm:pb-4 flex-shrink-0">
-          <DialogTitle className="flex items-center gap-2 sm:gap-3 text-lg sm:text-xl">
+      <DialogContent className="w-[95vw] max-w-2xl h-[90vh] max-h-[90vh] p-0 ">
+        <DialogHeader className="p-3 px-2 sm:p-6 pb-0 sm:pb-4 flex-shrink-0">
+          <DialogTitle className="flex items-center gap-2 sm:gap-3 text-lg sm:text-xl mt-6">
             {getFileIcon(file.content_mime)}
             <span className="truncate text-sm sm:text-base">{fileName}</span>
           </DialogTitle>
@@ -89,7 +107,9 @@ export function FileDetailsModal({ isOpen, onClose, file }: FileDetailsModalProp
                       <span className="font-medium">Resource ID:</span>
                     </div>
                     <div className="text-xs sm:text-sm text-muted-foreground font-mono bg-muted p-2 rounded overflow-x-auto">
-                      <div className="min-w-0 break-all">{fileDetails.resource_id}</div>
+                      <div className="min-w-0 break-all">
+                        {fileDetails.resource_id}
+                      </div>
                     </div>
                   </div>
 
@@ -170,23 +190,31 @@ export function FileDetailsModal({ isOpen, onClose, file }: FileDetailsModalProp
 
                 <div className="space-y-2 sm:space-y-3">
                   <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-0">
-                    <span className="text-xs sm:text-sm font-medium">Created by:</span>
+                    <span className="text-xs sm:text-sm font-medium">
+                      Created by:
+                    </span>
                     <span className="text-xs sm:text-sm text-muted-foreground break-words">
                       {fileDetails.dataloader_metadata.created_by}
                     </span>
                   </div>
 
                   <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-0">
-                    <span className="text-xs sm:text-sm font-medium">Last modified by:</span>
+                    <span className="text-xs sm:text-sm font-medium">
+                      Last modified by:
+                    </span>
                     <span className="text-xs sm:text-sm text-muted-foreground break-words">
                       {fileDetails.dataloader_metadata.last_modified_by}
                     </span>
                   </div>
 
                   <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-0">
-                    <span className="text-xs sm:text-sm font-medium">Content hash:</span>
+                    <span className="text-xs sm:text-sm font-medium">
+                      Content hash:
+                    </span>
                     <div className="text-xs text-muted-foreground font-mono bg-muted p-1 rounded overflow-x-auto">
-                      <div className="min-w-0 break-all">{fileDetails.content_hash}</div>
+                      <div className="min-w-0 break-all">
+                        {fileDetails.content_hash}
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -205,7 +233,12 @@ export function FileDetailsModal({ isOpen, onClose, file }: FileDetailsModalProp
                     <Button
                       variant="outline"
                       className="w-full justify-start bg-transparent text-xs sm:text-sm"
-                      onClick={() => window.open(fileDetails.dataloader_metadata.web_url, "_blank")}
+                      onClick={() =>
+                        window.open(
+                          fileDetails.dataloader_metadata.web_url,
+                          "_blank"
+                        )
+                      }
                     >
                       <ExternalLinkIcon className="h-3 w-3 sm:h-4 sm:w-4 mr-2 flex-shrink-0" />
                       <span className="truncate">Open in Google Drive</span>
@@ -216,11 +249,13 @@ export function FileDetailsModal({ isOpen, onClose, file }: FileDetailsModalProp
             </div>
           ) : (
             <div className="text-center py-8">
-              <p className="text-muted-foreground text-sm">No details available</p>
+              <p className="text-muted-foreground text-sm">
+                No details available
+              </p>
             </div>
           )}
         </ScrollArea>
       </DialogContent>
     </Dialog>
-  )
+  );
 }
