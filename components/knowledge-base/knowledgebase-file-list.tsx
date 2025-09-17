@@ -136,21 +136,21 @@ const KnowledgebaseFileList = ({
               placeholder="Search files..."
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
-              className="pl-10 w-64"
+              className="pl-10 w-60 sm:w-64"
             />
           </div>
         </div>
 
         <Button
           variant="outline"
-          className="cursor-pointer"
+          className="cursor-pointer has-[>svg]:px-2 sm:has-[>svg]:px-3"
           onClick={() => setIsAddFilesModalOpen(true)}
         >
           <PlusIcon className="w-4 h-4" /> Add Files
         </Button>
       </div>
 
-      <div className="w-full px-6">
+      <div className="w-full px-0 sm:px-6">
         <FileList
           files={filteredFiles}
           viewMode={"list"}
