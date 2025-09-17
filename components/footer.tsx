@@ -48,9 +48,9 @@ const Footer = ({
 
   return (
     selectedFiles.length > 0 && (
-      <div className="flex items-center justify-between p-4 border-t bg-card">
+      <div className="flex flex-col sm:flex-row gap-y-3 items-center justify-between p-4 border-t bg-card">
         <div className="text-sm text-muted-foreground">
-          {selectedFiles.length} of {maxFiles} files selected
+          {selectedFiles.length} of max {maxFiles} items selected
         </div>
         <div className="flex items-center space-x-2">
           <Button

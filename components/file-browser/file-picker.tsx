@@ -8,7 +8,7 @@ import { Breadcrumb } from "./breadcrumb";
 import { Sidebar } from "./sidebar";
 import { FileList } from "./file-list";
 import { ErrorBoundary } from "./error-boundary";
-import { LoadingSkeleton } from "./loading-skeleton";
+import { LoadingSkeleton } from "./loading-filepicker-skeleton";
 import { DriveAPI } from "@/lib/drive";
 import type { DriveFile } from "@/lib/types";
 import { useToast } from "@/hooks/use-toast";
@@ -27,17 +27,21 @@ interface FilePickerProps {
   multiSelect?: boolean;
   maxFiles?: number;
   user: User;
+  isMobile: boolean;
 }
 
 export function FilePicker({
   multiSelect = true,
   maxFiles = 25,
   user,
+  isMobile,
 }: FilePickerProps) {
   const { toast } = useToast();
   const [currentFolderId, setCurrentFolderId] = useState("root");
   const [selectedFiles, setSelectedFiles] = useState<DriveFile[]>([]);
-  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
+  const [viewMode, setViewMode] = useState<"grid" | "list">(
+    isMobile ? "list" : "grid"
+  );
   const [breadcrumbPath, setBreadcrumbPath] = useState([
     { id: "root", name: "My Drive" },
   ]);
@@ -131,6 +135,9 @@ export function FilePicker({
 
   const handleRefresh = useCallback(() => {}, [currentFolderId]);
 
+  const selectItem = isMobile ? handleFileDoubleClick : handleFileSelect;
+  const openItem = isMobile ? handleFileSelect : handleFileDoubleClick;
+
   return (
     <ErrorBoundary>
       <div className="flex flex-col h-screen bg-background">
@@ -196,7 +203,7 @@ export function FilePicker({
               />
             )}
 
-            <div className="flex-1 overflow-auto p-4">
+            <div className="flex-1 overflow-auto p-2 sm:p-4">
               {filesLoading ? (
                 <LoadingSkeleton viewMode={viewMode} />
               ) : (
@@ -204,9 +211,10 @@ export function FilePicker({
                   files={filteredFiles}
                   viewMode={viewMode}
                   selectedFiles={selectedFiles}
-                  onFileSelect={handleFileSelect}
-                  onFileDoubleClick={handleFileDoubleClick}
+                  onFileSelect={selectItem}
+                  onFileDoubleClick={openItem}
                   onFileDelete={() => {}}
+                  isMobile={isMobile}
                 />
               )}
             </div>
