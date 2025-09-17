@@ -1,7 +1,7 @@
 export const knowledgebaseData = {
   connection_id: "",
   connection_source_ids: [],
-  name: `GDrivedu KB`,
+  name: `Test Knowledge Base - Edu new Date().toISOString()}`,
   description: "This is a test knowledge base",
   indexing_params: {
     orc: false,

@@ -133,7 +133,30 @@ export function FilePicker({
     [selectedFiles, handleFolderSelect]
   );
 
-  const handleRefresh = useCallback(() => {}, [currentFolderId]);
+  const handleRefresh = useCallback(async () => {
+    setFilesLoading(true);
+    try {
+      const api = new DriveAPI();
+      const fetchedFiles =
+        currentFolderId === "root"
+          ? await api.listFiles()
+          : await api.getFolders(currentFolderId);
+
+      const folders = fetchedFiles.filter(
+        (file) => file.inode_type === "directory"
+      );
+      setFiles(fetchedFiles);
+      setFolders(folders);
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to refresh files. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setFilesLoading(false);
+    }
+  }, [currentFolderId]);
 
   const selectItem = isMobile ? handleFileDoubleClick : handleFileSelect;
   const openItem = isMobile ? handleFileSelect : handleFileDoubleClick;
