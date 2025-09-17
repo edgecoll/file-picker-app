@@ -17,7 +17,7 @@ import { Badge } from "../ui/badge";
 import getFileIcon from "../file-browser/file-icon";
 import { formatFileSize } from "../file-browser/utils";
 import { LoadingSkeleton } from "../file-browser/loading-filelist-skeleton";
-
+import { useToast } from "@/hooks/use-toast";
 interface AddFilesModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -29,6 +29,7 @@ export function AddFilesModal({
   onClose,
   knowledgebaseId,
 }: AddFilesModalProps) {
+  const { toast } = useToast();
   const [filesLoading, setFilesLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [files, setFiles] = useState<DriveFile[] | null>(null);
@@ -72,7 +73,16 @@ export function AddFilesModal({
         selectedFiles
       );
       if (result.success) {
+        setFilesLoading(true);
+        toast({
+          title: "File added",
+          description: "Selected file has been added to the knowledge base.",
+          duration: 4000,
+        });
         onClose();
+        setTimeout(() => {
+          window.location.reload();
+        }, 3000);
       } else {
         setError(
           "Failed to add files to the knowledge base. Please try again."
