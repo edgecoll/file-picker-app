@@ -1,7 +1,5 @@
 # File Picker App
 
-[![Deployed on Vercel](https://img.shields.io/badge/Deployed%20on-Vercel-black?style=for-the-badge&logo=vercel)](https://vercel.com/edgecolls-projects/v0-file-picker-app)
-
 ## Environment Variables
 
 This application requires the following environment variables to be configured:
@@ -26,8 +24,24 @@ This application requires the following environment variables to be configured:
 
 3. For Vercel deployment, add these variables in your [Vercel Project Settings](https://vercel.com/dashboard) → Environment Variables
 
+## Start the project
+
+1. Run `npm install' to install all npm dependencies required
+
+2. Run `npm run dev` to start the project in `http://localhost:3000``
+
+## Test the project
+
+This project contains unit testing for the main important components and utilities. Run `npm run test` to execute unit tests
+
 ## Deployment
 
-This application is live at:
+This application is live and optimized for desktop and mobile at:
 
-**[https://vercel.com/edgecolls-projects/v0-file-picker-app](https://vercel.com/edgecolls-projects/v0-file-picker-app)**
+**[https://edu-file-picker.vercel.app/](https://edu-file-picker.vercel.app/)**
+
+## Blockers during the creation of this app
+
+1- My company laptop did not allow me to run jupyter notebook correctly.. I spend some valuable time here... finally, I used my wife's laptop to get the documentation (installing Python and others)
+
+2- I’ve sent you an email with a couple of questions, but I haven’t received any guidance yet. In the meantime, I’ve continued with the implementation. The application works overall, but there are still some 'issues': deleting a file from a specific knowledge base is not possible, and existing knowledge bases cannot be listed.
