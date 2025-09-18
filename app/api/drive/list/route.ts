@@ -18,6 +18,7 @@ export async function GET() {
         headers: {
           Authorization: `Bearer ${session?.access_token}`,
           apikey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "",
+          "Cache-Control": "max-age=60",
         },
       }
     ).then((res) => res.json());
@@ -33,9 +34,11 @@ export async function GET() {
     const { data: rootResources } = await fetch(
       `${process.env.NEXT_PUBLIC_BACKEND_URL}/connections/${connectionId}/resources/children`,
       {
+        next: { revalidate: 60 },
         headers: {
           Authorization: `Bearer ${session?.access_token}`,
           apikey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "",
+          "Cache-Control": "max-age=60",
         },
       }
     ).then((res) => res.json());
