@@ -1,10 +1,12 @@
 import { Knowledgebase, DriveFile, FileDetails } from "@/lib/types";
 export class DriveAPI {
-  private async makeRequest(url: string) {
+  private async makeRequest(url: string, forceCache = false) {
     const response = await fetch(url, {
       headers: {
         "Content-Type": "application/json",
+        "Cache-Control": forceCache ? "no-cache" : "max-age=60",
       },
+      next: { revalidate: 60 },
     });
 
     if (!response.ok) {
@@ -14,10 +16,10 @@ export class DriveAPI {
     return response.json();
   }
 
-  async listFiles(): Promise<DriveFile[]> {
+  async listFiles(forceCache = false): Promise<DriveFile[]> {
     const url = "/api/drive/list";
 
-    const response = await this.makeRequest(url);
+    const response = await this.makeRequest(url, forceCache);
     return response.files || [];
   }
 

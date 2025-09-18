@@ -139,7 +139,7 @@ export function FilePicker({
       const api = new DriveAPI();
       const fetchedFiles =
         currentFolderId === "root"
-          ? await api.listFiles()
+          ? await api.listFiles(true)
           : await api.getFolders(currentFolderId);
 
       const folders = fetchedFiles.filter(
